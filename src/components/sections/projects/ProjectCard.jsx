@@ -1,133 +1,75 @@
+import { useRef } from 'react'
+import { motion, useReducedMotion, useScroll, useSpring, useTransform, useMotionTemplate } from 'framer-motion'
+import { FiArrowUpRight } from 'react-icons/fi'
 
-import { motion } from 'framer-motion'
-import { FiArrowUpRight, FiLayers, FiGithub, FiExternalLink } from 'react-icons/fi'
+const layers = Array.from({ length: 3 }, (_, depth) =>
+  Array.from({ length: 16 }, (_, index) => depth * 16 + index),
+)
+const spring = { stiffness: 105, damping: 19, mass: 0.78 }
 
-function ProjectPreview({ project }) {
+function SculptureLayer({ indices, depth, x, y }) {
+  const offset = 12 + depth * 14
+  const shiftX = useTransform(x, [-1, 1], [-offset, offset])
+  const shiftY = useTransform(y, [-1, 1], [-offset, offset])
   return (
-    <div className="project-preview" aria-hidden="true">
-      <div className="project-preview-topbar">
-        <span />
-        <span />
-        <span />
-        <b>{project.name}</b>
-      </div>
-
-      <div className="project-preview-screen">
-        <div className="project-preview-rail">
-          <i />
-          <i />
-          <i />
-          <i />
-        </div>
-
-        <div className="project-preview-main">
-          <div className="project-preview-title">
-            <span />
-            <span />
-          </div>
-
-          <div className="project-preview-metrics">
-            <i />
-            <i />
-            <i />
-          </div>
-
-          <div className="project-preview-graph">
-            <span />
-            <svg viewBox="0 0 260 72" preserveAspectRatio="none">
-              <path d="M0 59 C28 54 35 25 64 37 S100 65 130 34 S172 7 195 25 S226 48 260 10" />
-            </svg>
-          </div>
-        </div>
-      </div>
-
-      <div className="project-preview-scan" />
-    </div>
+    <motion.span className="stratum" style={{ x: shiftX, y: shiftY, z: (depth - 1) * 38 }}>
+      {indices.map(i => <i key={i} style={{ '--i': i }} />)}
+    </motion.span>
   )
 }
 
-export function ProjectCard({ index, onSelect, project }) {
-  const number = String(index + 1).padStart(2, '0')
+export function ProjectCard({ onSelect, project }) {
+  const ref = useRef(null)
+  const reduced = useReducedMotion()
+  const x = useSpring(0, spring)
+  const y = useSpring(0, spring)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const tiltX = useTransform(() => reduced ? 0 : (0.5 - scrollYProgress.get()) * 37 - y.get() * 16)
+  const tiltY = useTransform(x, [-1, 1], [-21, 21])
+  const rotate = useTransform(scrollYProgress, [0, 1], [-37, 37])
+  const scale = useTransform(scrollYProgress, [0, 0.45, 0.6, 1], [0.78, 1, 1, 0.82])
+  const inset = useTransform(scrollYProgress, [0, 0.35], ['inset(17% 10%)', 'inset(0% 0%)'])
+  const lightX = useTransform(x, [-1, 1], [10, 90])
+  const lightY = useTransform(y, [-1, 1], [10, 90])
+  const light = useMotionTemplate`radial-gradient(circle at ${lightX}% ${lightY}%, #fff3db24, transparent 55%)`
+  const heading = useTransform(scrollYProgress, [0, 0.4, 1], [34, 0, -12])
+  const copy = useTransform(scrollYProgress, [0, 0.45, 1], [25, 0, -6])
+
+  function track(event) {
+    if (reduced) return
+    const rect = event.currentTarget.getBoundingClientRect()
+    x.set((event.clientX - rect.left) * 2 / rect.width - 1)
+    y.set((event.clientY - rect.top) * 2 / rect.height - 1)
+  }
+
+  function settle() {
+    x.set(0)
+    y.set(0)
+  }
 
   return (
-    <motion.article
-      className="project-file"
-      style={{ '--project-color': project.color }}
-      initial={{ opacity: 0, scale: 0.88 }}
-      whileInView={{ opacity: 1, scale: 1 }}
-      viewport={{ once: true, amount: 0.18 }}
-      transition={{
-        duration: 0.72,
-        delay: index * 0.06,
-        ease: [0.22, 1, 0.36, 1],
-      }}
-    >
-      <span className="project-file-number" aria-hidden="true">
-        {number}
-      </span>
-
-      <div className="project-file-identity">
-        <span className="project-file-index">
-          {number} / 0{4}
-        </span>
-        <p>Classified project file</p>
+    <article ref={ref} className="work">
+      <motion.button className={'art ' + project.id} style={{ clipPath: reduced ? undefined : inset }}
+        onPointerDown={track} onPointerMove={track} onPointerLeave={settle} onPointerCancel={settle}
+        onPointerUp={event => { if (event.pointerType !== 'mouse') settle() }}
+        aria-label={'View ' + project.name + ' details'} onClick={onSelect}>
+        <motion.span className="sculpture" aria-hidden="true"
+          style={reduced ? undefined : { rotate, rotateX: tiltX, rotateY: tiltY, scale }}>
+          {layers.map((indices, depth) => (
+            <SculptureLayer key={depth} {...{ indices, depth, x, y }} />
+          ))}
+        </motion.span>
+        <motion.span className="spotlight" aria-hidden="true" style={{ background: light }} />
+      </motion.button>
+      <div>
+        <p className="eyebrow">{project.category}{project.status && ' · ' + project.status}</p>
+        <motion.h3 style={{ y: reduced ? 0 : heading }}>{project.name}</motion.h3>
+        <motion.div style={{ y: reduced ? 0 : copy }}>
+          <p>{project.description}</p>
+          <p className="stack">{project.techStack.join('  /  ')}</p>
+        </motion.div>
+        <button className="link" onClick={onSelect} aria-label={'Explore ' + project.name}>Explore project <FiArrowUpRight /></button>
       </div>
-
-      <div className="project-file-content">
-        <div className="project-file-copy">
-          <p className="project-file-category">
-            {project.category}
-            {project.status && (
-              <span className="project-status">
-                {' '}· {project.status}
-              </span>
-            )}
-          </p>
-
-          <h3>{project.name}</h3>
-
-          <p className="project-file-description">
-            {project.description}
-          </p>
-
-          <div className="project-file-stack">
-            <span>
-              <FiLayers aria-hidden="true" /> Stack
-            </span>
-            <p>{project.techStack.join(' / ')}</p>
-          </div>
-
-          
-<div className="project-file-actions">
-  {project.status === 'In Progress' ? (
-    <span className="project-file-cta project-status-badge">
-      IN PROGRESS
-    </span>
-  ) : (
-    <button
-      className="project-file-cta"
-      type="button"
-      onClick={onSelect}
-    >
-      Open Mission <FiArrowUpRight aria-hidden="true" />
-    </button>
-  )}
-</div>
-
-        </div>
-
-        <button
-          className="project-preview-button"
-          type="button"
-          aria-label={`Open ${project.name} mission brief`}
-          onClick={onSelect}
-        >
-          <ProjectPreview project={project} />
-          <span>
-            Mission Preview <FiArrowUpRight aria-hidden="true" />
-          </span>
-        </button>
-      </div>
-    </motion.article>
+    </article>
   )
 }

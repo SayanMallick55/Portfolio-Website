@@ -23,7 +23,6 @@ export const projects = [
     id: 'samadhan',
     name: 'Samadhan Portal',
     category: 'Full Stack',
-    githubUrl: 'https://github.com/yourusername/samadhan-portal',
     liveUrl: 'https://samadhan-portal.vercel.app',
     description:
       'A role-based grievance management system with User, Admin, and Super Admin dashboards.',
@@ -43,7 +42,6 @@ export const projects = [
     name: 'Samriddh DSA Pilot',
     category: 'AI + Chrome Extension',
     githubUrl: 'https://github.com/SayanMallick55/Samriddh-DSA-Pilot',
-    liveUrl: 'https://samriddh-dsa-pilot.vercel.app',
     description:
       'An AI-powered DSA copilot Chrome extension designed to provide progressive hints by analyzing coding problems and the user’s evolving code.',
     features: [
@@ -62,8 +60,8 @@ export const projects = [
     id: 'portfolio',
     name: 'Personal Portfolio',
     category: 'Web Development',
-    githubUrl: 'https://github.com/yourusername/personal-portfolio',
-    liveUrl: 'https://your-portfolio.vercel.app',
+    githubUrl: 'https://github.com/SayanMallick55/Portfolio-Website',
+    liveUrl: 'https://portfolio-website-mauve-seven-32.vercel.app',
     description:
       'A personal developer portfolio showcasing my projects, technical skills, and work in software development and AI.',
     features: [

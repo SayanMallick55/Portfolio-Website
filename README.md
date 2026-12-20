@@ -1,16 +1,17 @@
-# React + Vite
+# Sayan Mallick's portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A single-page React portfolio built with Vite, Tailwind CSS, Framer Motion, and React Three Fiber.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Use Node.js 22.12 or later and run `npm ci`. Copy `.env.example` to `.env` and set `VITE_WEB3FORMS_ACCESS_KEY` to the public submission key for the contact form. Vite embeds this value in the browser build.
 
-## React Compiler
+Run `npm run dev` for development, `npm run lint` for static checks, and `npm run build` to produce the static site in `dist`. Run `npm run preview` to serve the production build locally.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The lunar texture in `public/moon.jpg` comes from the [NASA Scientific Visualization Studio CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/). The self-hosted Manrope variable font uses the SIL Open Font License in `public/manrope-license.txt`.
 
-## Expanding the Oxlint configuration
+## Vercel
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Use the Vite preset, the repository root, the build command `npm run build`, and the output directory `dist`. Configure the form key in the intended Vercel environment before building.
+
+Project records, experience, skills, and social destinations live in `src/data`. The downloadable PDF lives in `public/resume`.

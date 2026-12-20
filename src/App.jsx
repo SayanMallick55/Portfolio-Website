@@ -1,34 +1,23 @@
-import { Suspense, lazy } from 'react'
+﻿import { MotionConfig } from 'framer-motion'
 import { AppShell } from './components/layout/AppShell'
-import { About } from './components/sections/About'
 import { Hero } from './components/sections/Hero'
+import { About } from './components/sections/About'
+import { ProjectsUniverse } from './components/sections/ProjectsUniverse'
+import { SkillsGalaxy } from './components/sections/SkillsGalaxy'
+import { Experience } from './components/experience/Experience'
 import { Contact } from './components/sections/Contact'
 
-const SkillsGalaxy = lazy(() =>
-  import('./components/sections/SkillsGalaxy').then((module) => ({ default: module.SkillsGalaxy })),
-)
-
-const ProjectsUniverse = lazy(() =>
-  import('./components/sections/ProjectsUniverse').then((module) => ({ default: module.ProjectsUniverse })),
-)
-
-const Experience = lazy(() =>
-  import('./components/experience/Experience').then((module) => ({ default: module.Experience })),
-)
-
-function App() {
+export default function App() {
   return (
-    <AppShell>
-      <Hero />
-      <About />
-      <Suspense fallback={null}>
-        <SkillsGalaxy />
+    <MotionConfig reducedMotion="user" transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}>
+      <AppShell>
+        <Hero />
+        <About />
         <ProjectsUniverse />
+        <SkillsGalaxy />
         <Experience />
         <Contact />
-      </Suspense>
-    </AppShell>
+      </AppShell>
+    </MotionConfig>
   )
 }
-
-export default App

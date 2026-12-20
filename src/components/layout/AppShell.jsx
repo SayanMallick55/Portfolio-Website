@@ -1,33 +1,47 @@
-import { useLenis } from '../../hooks/useLenis'
+import { useEffect, useState } from 'react'
+import { FiArrowUpRight, FiMenu, FiX } from 'react-icons/fi'
+
+const sections = ['About', 'Projects', 'Skills', 'Experience', 'Contact']
 
 export function AppShell({ children }) {
-  useLenis()
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState('')
+  useEffect(() => {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) setActive(entry.target.id)
+      }
+    }, { rootMargin: '-20% 0px -40% 0px' })
+    document.querySelectorAll('main > section').forEach(section => observer.observe(section))
+    return () => observer.disconnect()
+  }, [])
 
   return (
-    <div className="site-shell">
-      <div className="noise-overlay" />
-      <a
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-space-accent focus:px-4 focus:py-3 focus:text-sm focus:font-bold focus:text-space-bg"
-        href="#main-content"
-      >
-        Skip to content
-      </a>
-      <header className="section-shell pointer-events-auto fixed left-1/2 top-0 z-30 flex h-20 -translate-x-1/2 items-center justify-between">
-        <a href="/" className="font-display text-sm font-bold uppercase tracking-[0.22em] text-space-text">
-          Portfolio
-        </a>
-        <nav className="hidden items-center gap-7 text-sm font-medium text-space-muted md:flex" aria-label="Primary navigation">
-          {['About', 'Skills', 'Projects', 'Experience', 'Contact'].map((item) => (
-            <a className="transition hover:text-space-text" href={`#${item.toLowerCase()}`} key={item}>
-              {item}
-            </a>
-          ))}
-        </nav>
-        <div className="h-px w-10 bg-gradient-to-r from-transparent via-space-accent to-transparent md:hidden" />
+    <>
+      <a className="skip" href="#main-content">Skip to content</a>
+      <header className={open ? 'mast open' : 'mast'} onKeyDown={event => {
+        if (event.key === 'Escape') {
+          setOpen(false)
+          document.getElementById('menu').focus()
+        }
+      }} onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+      }}>
+        <div className="wrap">
+          <a className="mark" aria-label="Sayan Mallick, home" href="#home" onClick={() => setOpen(false)}>SM<span>.</span></a>
+          <button id="menu" aria-controls="navigation" aria-expanded={open} onClick={() => setOpen(!open)}>
+            Menu {open ? <FiX /> : <FiMenu />}
+          </button>
+          <nav id="navigation" aria-label="Main">
+            {sections.map(label => (
+              <a key={label} href={'#' + label.toLowerCase()} aria-current={active === label.toLowerCase() ? 'location' : undefined} onClick={() => setOpen(false)}>
+                {label}{label === 'Contact' && <FiArrowUpRight />}
+              </a>
+            ))}
+          </nav>
+        </div>
       </header>
-      <main id="main-content" className="relative z-10">
-        {children}
-      </main>
-    </div>
+      <main id="main-content">{children}</main>
+    </>
   )
 }

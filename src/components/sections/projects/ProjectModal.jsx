@@ -1,6 +1,6 @@
 
-import { useEffect, useRef } from 'react'
-import { motion } from 'framer-motion'
+import { useModalFocus } from '../../../hooks/useModalFocus'
+import { motion, useReducedMotion } from 'framer-motion'
 import {
   FiGithub,
   FiX,
@@ -10,19 +10,8 @@ import {
 import { Button } from '../../ui/Button'
 
 export function ProjectModal({ onClose, project }) {
-  const closeButtonRef = useRef(null)
-
-  useEffect(() => {
-    closeButtonRef.current?.focus()
-
-    function handleKeyDown(event) {
-      if (event.key === 'Escape') onClose()
-    }
-
-    window.addEventListener('keydown', handleKeyDown)
-
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
+  const reduced = useReducedMotion()
+  const closeButtonRef = useModalFocus(onClose)
 
   const githubUrl = project.githubUrl
   const liveUrl = project.liveUrl
@@ -36,10 +25,12 @@ export function ProjectModal({ onClose, project }) {
       exit={{ opacity: 0 }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
+      transition={{ duration: reduced ? 0 : 0.22 }}
       role="dialog"
       style={{ '--station-color': project.color }}
     >
       <button
+        tabIndex={-1}
         className="project-modal-dismiss"
         type="button"
         aria-label="Close project details"
@@ -47,12 +38,12 @@ export function ProjectModal({ onClose, project }) {
       />
 
       <motion.article
-        className="project-modal-panel glass-panel"
+        className="project-modal-panel"
         initial={{ opacity: 0, scale: 0.88, y: 44 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.92, y: 24 }}
         transition={{
-          duration: 0.34,
+          duration: reduced ? 0 : 0.28,
           ease: [0.22, 1, 0.36, 1],
         }}
       >
@@ -86,23 +77,23 @@ export function ProjectModal({ onClose, project }) {
           {project.description}
         </p>
 
-        <div className="mt-7 grid gap-5 lg:grid-cols-[1fr_0.95fr]">
+        <div className="mt-7 grid gap-5">
           <div>
             <h4 className="font-display text-lg font-bold text-space-text">
-              Mission Features
+              Features
             </h4>
 
             <ul className="mt-4 space-y-3 text-sm leading-6 text-slate-200">
               {project.features.map((feature) => (
                 <li className="flex gap-3" key={feature}>
-                  <span className="mt-2 size-1.5 rounded-full bg-space-secondary shadow-[0_0_14px_rgba(56,189,248,0.8)]" />
+                  <span className="mt-2 size-1.5 rounded-full bg-space-accent" />
                   <span>{feature}</span>
                 </li>
               ))}
             </ul>
 
             <h4 className="mt-7 font-display text-lg font-bold text-space-text">
-              Tech Stack
+              Technologies
             </h4>
 
             <div className="mt-4 flex flex-wrap gap-2">
@@ -114,16 +105,7 @@ export function ProjectModal({ onClose, project }) {
             </div>
           </div>
 
-          <div
-            className="project-screenshot-carousel"
-            aria-label={`${project.name} screenshots`}
-          >
-            {[1, 2, 3].map((item) => (
-              <div className="project-screenshot-frame" key={item}>
-                <span>Screenshot {item}</span>
-              </div>
-            ))}
-          </div>
+
         </div>
 
         <div className="mt-8 flex flex-col flex-wrap gap-3 sm:flex-row">

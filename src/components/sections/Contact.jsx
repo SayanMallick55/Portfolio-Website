@@ -1,13 +1,9 @@
 import { useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
-import { FiArrowUpRight, FiGithub, FiLinkedin, FiMail, FiSend } from 'react-icons/fi'
+import { FiArrowUpRight, FiSend } from 'react-icons/fi'
 
-const channels = [
-  { label: 'GitHub', action: 'View source', href: 'https://github.com/', icon: FiGithub },
-  { label: 'LinkedIn', action: 'Connect', href: 'https://www.linkedin.com/', icon: FiLinkedin },
-  { label: 'Email', action: 'Send transmission', href: 'mailto:sayan@example.com', icon: FiMail },
-]
+import { socialLinks } from '../../data/socialLinks'
 
+const email = socialLinks.find(link => link.label === 'Email')
 const initialValues = { name: '', email: '', message: '' }
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -39,12 +35,13 @@ export function Contact() {
     const nextErrors = validate(values)
     if (Object.keys(nextErrors).length) {
       setErrors(nextErrors)
+      event.currentTarget.elements.namedItem(Object.keys(nextErrors)[0])?.focus()
       return
     }
 
     const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY
     if (!accessKey) {
-      setSubmissionError('Web3Forms is not configured. Add VITE_WEB3FORMS_ACCESS_KEY to .env and restart Vite.')
+      setSubmissionError('The contact form is temporarily unavailable. Please use LinkedIn to get in touch.')
       setStatus('error')
       return
     }
@@ -75,31 +72,40 @@ export function Contact() {
   }
 
   return (
-    <section id="contact" className="contact-section" aria-labelledby="contact-title">
-      <div className="contact-grid" aria-hidden="true" />
-      <div className="section-shell contact-shell">
-        <motion.header className="contact-header" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.45 }} transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}>
-          <p>Contact / Terminal 04</p>
-          <h2 id="contact-title">Open Channel</h2>
-          <div><span>Have a project, idea, or opportunity?</span><strong>Let&apos;s build something worth launching.</strong></div>
-        </motion.header>
-
-        <div className="contact-layout">
-          <motion.form className="contact-terminal" onSubmit={handleSubmit} noValidate initial={{ opacity: 0, y: 32 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}>
-            <div className="contact-terminal-top"><span>Transmission terminal</span><i>Secure channel</i></div>
-            <div className="contact-field"><label htmlFor="contact-name">Callsign</label><input id="contact-name" name="name" type="text" autoComplete="name" placeholder="Your name" value={values.name} onChange={updateField} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'contact-name-error' : undefined} />{errors.name && <small id="contact-name-error">{errors.name}</small>}</div>
-            <div className="contact-field"><label htmlFor="contact-email">Email</label><input id="contact-email" name="email" type="email" autoComplete="email" placeholder="Your email" value={values.email} onChange={updateField} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'contact-email-error' : undefined} />{errors.email && <small id="contact-email-error">{errors.email}</small>}</div>
-            <div className="contact-field"><label htmlFor="contact-message">Message</label><textarea id="contact-message" name="message" rows="5" placeholder="Tell me about the mission..." value={values.message} onChange={updateField} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? 'contact-message-error' : undefined} />{errors.message && <small id="contact-message-error">{errors.message}</small>}</div>
-            <button className="contact-transmit" type="submit" disabled={status === 'sending'} aria-busy={status === 'sending'}>{status === 'sending' ? 'Transmitting...' : <>Transmit <FiSend aria-hidden="true" /></>}</button>
-            <AnimatePresence mode="wait">{status === 'success' && <motion.div className="contact-response is-success" role="status" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}><strong>Transmission received</strong><span>Your message has been successfully transmitted.</span></motion.div>}{status === 'error' && <motion.div className="contact-response is-error" role="alert" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}><strong>Transmission failed</strong><span>{submissionError || 'Unable to establish connection. Please try again.'}</span></motion.div>}</AnimatePresence>
-          </motion.form>
-
-          <motion.aside className="contact-side" initial={{ opacity: 0, y: 32 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.72, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}>
-            <div className="contact-status"><p>System status</p><dl><div><dt>Status</dt><dd><i /> Available for opportunities</dd></div><div><dt>Signal</dt><dd>Stable</dd></div><div><dt>Channel</dt><dd>Open</dd></div></dl></div>
-            <div className="contact-channels"><p>Transmission channels</p>{channels.map(({ label, action, href, icon: Icon }) => <a key={label} href={href} target={href.startsWith('mailto:') ? undefined : '_blank'} rel={href.startsWith('mailto:') ? undefined : 'noreferrer'}><Icon aria-hidden="true" /><span><b>{label}</b><small>{action} <FiArrowUpRight aria-hidden="true" /></small></span></a>)}</div>
-          </motion.aside>
+    <section id="contact" className="chapter">
+      <div className="wrap">
+        <div className="outro">
+          <div>
+            <p className="eyebrow">Available for opportunities</p>
+            <h2>Get in touch<span>.</span></h2>
+            <a className="email" href={email.href}>{email.href.slice(7)} <FiArrowUpRight /></a>
+          </div>
+          <form onSubmit={handleSubmit} noValidate>
+            {Object.keys(initialValues).map(name => {
+              const Field = name === 'message' ? 'textarea' : 'input'
+              return (
+                <label key={name}>
+                  {name}
+                  <Field id={'contact-' + name} name={name} required value={values[name]} onChange={updateField}
+                    {...(name === 'message' ? { rows: 4 } : { type: name === 'email' ? 'email' : 'text', autoComplete: name })}
+                    disabled={status === 'sending'} aria-invalid={Boolean(errors[name])}
+                    aria-describedby={errors[name] ? name + '-error' : undefined} />
+                  {errors[name] && <small id={name + '-error'}>{errors[name]}</small>}
+                </label>
+              )
+            })}
+            <button className="primary" disabled={status === 'sending'}>
+              {status === 'sending' ? 'Sending...' : 'Send message'} <FiSend />
+            </button>
+            {status === 'success' && <p role="status">Thanks, your message was sent.</p>}
+            {status === 'error' && <p role="alert">{submissionError}</p>}
+          </form>
         </div>
-        <p className="contact-signoff">End of transmission <span /></p>
+        <footer>
+          {socialLinks.filter(link => link !== email).map(link => <a key={link.label} href={link.href} target="_blank" rel="noreferrer">{link.label}</a>)}
+          <a href="/resume/Sayan_Mallick_Resume.pdf" download>Résumé</a>
+          <a href="#home">Back to top ↑</a>
+        </footer>
       </div>
     </section>
   )
