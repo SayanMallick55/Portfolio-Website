@@ -1,32 +1,36 @@
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 
 export function useModalFocus(onClose) {
   const closeRef = useRef(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const trigger = document.activeElement
     const root = document.getElementById('root')
     const panel = closeRef.current.closest('article')
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const page = document.documentElement
+    const previousOverflow = page.style.overflow
+    const wasInert = root.inert
+    page.style.overflow = 'hidden'
     root.inert = true
-    closeRef.current.focus()
+    closeRef.current.focus({ preventScroll: true })
     function handleKey(event) {
       if (event.key === 'Escape') onClose()
       if (event.key !== 'Tab') return
       const controls = panel.querySelectorAll('button, a[href]')
       const first = controls[0]
       const last = controls[controls.length - 1]
-      if (document.activeElement === (event.shiftKey ? first : last)) {
+      if (!panel.contains(document.activeElement) || document.activeElement === (event.shiftKey ? first : last)) {
         event.preventDefault()
         const next = event.shiftKey ? last : first
         next.focus()
       }
     }
     window.addEventListener('keydown', handleKey)
+    window.addEventListener('hashchange', onClose)
     return () => {
       window.removeEventListener('keydown', handleKey)
-      document.body.style.overflow = previousOverflow
-      root.inert = false
+      window.removeEventListener('hashchange', onClose)
+      page.style.overflow = previousOverflow
+      root.inert = wasInert
       trigger?.focus({ preventScroll: true })
     }
   }, [onClose])

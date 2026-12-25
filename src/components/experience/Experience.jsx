@@ -10,7 +10,7 @@ export function Experience() {
       {timeline.map(item => (
         <details key={item.id} name="career">
           <summary>
-            <time>{item.duration}</time>
+            <span className="duration">{item.duration}</span>
             <div><h3>{item.role}</h3><p>{item.organization}</p></div>
             <FiPlus aria-hidden="true" />
           </summary>

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source not "../review";
 
 @font-face {
   font-family: Manrope;
@@ -23,7 +24,8 @@
   font-family: var(--font-display);
   color-scheme: dark;
   scroll-behavior: smooth;
-  scroll-padding-top: 80px;
+  scroll-padding-top: clamp(76px,7vw,108px);
+  scrollbar-gutter: stable;
 }
 body { margin: 0 }
 ::selection { background: #ff8950; color: black }
@@ -36,7 +38,7 @@ a:hover svg, button:hover svg { transform: translate(2px,-2px) }
 .wrap { margin-inline: var(--gutter) }
 .skip { position: fixed; top: -80px; z-index: 50; background: #111; padding: 1rem }
 .skip:focus { top: 0 }
-.mast { position: fixed; inset: 0 0 auto; z-index: 30; background: linear-gradient(#090909f7,#090909ab 65%,transparent) }
+.mast { position: fixed; inset: 0 0 auto; z-index: 30; background: linear-gradient(#090909 10%,#090909f5 70%,transparent) }
 .mast .wrap,nav,.lower,.actions,.social,footer,.actions a,.primary,.link,.btn-base,nav a, #menu,.scroll {
   display: flex; align-items: center;
 }
@@ -51,7 +53,7 @@ nav a:last-child { position: absolute; left: calc(50% + min(44vw,820px)); transf
 #home::before,.sky::before,#contact::before { content: ''; position: absolute; inset: 0; background: url('/stars.png'); opacity: .72; pointer-events: none; z-index: 0 }
 .opening { min-height: max(100svh,750px); display: grid; align-items: center; padding-block: 124px 118px; position: relative; pointer-events: none }
 .opening a { pointer-events: auto }
-.eyebrow,.scroll,.stack,time { font: 500 clamp(11px,.85vw,14px)/1.6 Consolas,monospace; letter-spacing: .115em; text-transform: uppercase }
+.eyebrow,.scroll,.stack,.duration { font: 500 clamp(11px,.85vw,14px)/1.6 Consolas,monospace; letter-spacing: .115em; text-transform: uppercase }
 .eyebrow { display: flex; align-items: center; gap: 14px; color: #ddd9d4 }
 .eyebrow::before { content:''; width: 32px; height: 2px; background: var(--accent) }
 h1 { font-size: clamp(100px,min(10.8vw,18svh),218px); letter-spacing: -.068em; margin: .16em 0; line-height: 1 }
@@ -91,10 +93,10 @@ h2:not(.eyebrow) { font-size: clamp(48px,7.1vw,136px); font-weight: 550; letter-
   @media screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     #about[data-torch] .about-copy {
       --beam-radius: clamp(225px, 18.75vw, 275px);
-      color: #303030;
+      color: #646464;
     }
-    #about[data-torch] .about-copy > .story { color: #505050 }
-    #about[data-torch] .about-copy > .facts dd { color: #464646 }
+    #about[data-torch] .about-copy > .story { color: #828282 }
+    #about[data-torch] .about-copy > .facts dd { color: #707070 }
     #about[data-torch] .about-copy > .facts dt { color: #929292 }
     #about[data-torch] .about-light .facts { border-top-color: transparent }
     #about[data-torch] .statement span,
@@ -147,12 +149,12 @@ h3 { font-size: clamp(34px,4vw,76px); letter-spacing: -.055em; line-height: 1.1;
 .samriddh-dsa-pilot i { inset: 19% 31%; border-color: #dad1ff; transform: translateX(calc((var(--i) - 24)*5%)) rotate(calc(var(--i)*4deg)) }
 .portfolio { background: radial-gradient(ellipse at 30% 35%,#59534b,#151412) }
 .portfolio i { inset: calc(var(--i)*.83%); border-color: #ede2ca; transform: translateX(calc(var(--i)*.6%)) }
-.project-modal-backdrop,.project-modal-dismiss { position: fixed; inset: 0; width: 100%; height: 100% }
-.project-modal-backdrop { display: grid; place-items: center; z-index: 60; background: #000c; padding: 14px }
-.project-modal-panel { width: min(690px,100%); max-height: 90svh; overflow: auto; padding: clamp(20px,4vw,48px); background: #161616; border: var(--line); overflow-wrap: anywhere }
+.project-modal-backdrop { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0,1fr); place-items: center; z-index: 60; background: #000c; padding: 14px }
+.project-modal-panel { width: min(690px,100%); max-height: min(90svh,100%); overflow: auto; overscroll-behavior: contain; padding: clamp(20px,4vw,48px); background: #161616; border: var(--line); overflow-wrap: anywhere }
+.project-modal-panel h3 { font-size: clamp(26px,6vw,36px); margin: .3em 0 0 }
 .project-tech-chip { font-size: 14px; color: #ccc; margin-right: 12px }
 .atlas { grid-template-columns: 1.35fr 1fr; gap: 3vw }
-.sky:has(> div:empty) { background: radial-gradient(circle, #ffaf6c 0 4%, transparent 4.2%), repeating-radial-gradient(ellipse, transparent 0 12%, #ffffff22 12.1% 12.3%, transparent 12.5% 17%); mask-image: radial-gradient(ellipse, black 50%, transparent 72%) }
+.sky:has(canvas[hidden]) { background: radial-gradient(circle, #ffaf6c 0 4%, transparent 4.2%), repeating-radial-gradient(ellipse, transparent 0 12%, #ffffff22 12.1% 12.3%, transparent 12.5% 17%); mask-image: radial-gradient(ellipse, black 50%, transparent 72%) }
 .sky { position: relative; aspect-ratio: 1.32; isolation: isolate; background: radial-gradient(#d5773144,transparent 36%) }
 .choices { display: flex; flex-wrap: wrap; gap: 0 22px }
 .choices button { font-size: clamp(14px,1.2vw,20px); min-height: 44px; border-bottom: 1px solid transparent }
@@ -171,7 +173,7 @@ details[open] svg { transform: rotate(45deg) }
 #contact { position: relative; background: radial-gradient(ellipse 70% 50% at 39% 130%,#e68b51,transparent),#0c0b0a; padding-bottom: 3vw }
 .outro { align-items: start }
 #contact h2 { margin: .25em 0 }
-.email { font-size: clamp(16px,1.7vw,30px) }
+.email { font-size: clamp(16px,1.7vw,30px); overflow-wrap: anywhere }
 form label { display: block; text-transform: capitalize; margin-bottom: 28px }
 input,textarea { width: 100%; display: block; border-bottom: var(--line); padding: 10px 0; text-transform: none }
 small,[role=alert] { color: #ffac89; text-transform: none }
@@ -196,14 +198,15 @@ footer a:last-child { margin-left: auto }
   nav { display: none; position: absolute; inset: 66px 0 auto; margin: 0; padding: 0 var(--gutter) 22px; transform: none; background: #090909 }
   .open, .open nav { display: block; background: #090909 }
   nav a,nav a:last-child { position: static; transform: none; border: 0; border-top: var(--line); border-radius: 0; padding: 14px 0; font-size: 19px }
-  .opening { align-items: end; padding: max(56vw,215px) 0 90px; min-height: max(100svh,680px) }
+  .opening { align-items: end; padding: max(56vw,215px) 0 90px; min-height: 100svh }
   .planet { width: min(89vw,440px); top: 25%; left: 75% }
   #home::after { content:''; position:absolute; inset:0; background: linear-gradient(transparent 18%,#08080855 39%,#080808 65%); z-index: -1 }
   .planet { z-index: -2 }
+  .orbit i { left: 37%; top: 98% }
   #home::before { z-index: -3 }
   h1 { font-size: min(21vw,114px); margin-top: .28em }
   .intro { max-width: 27em; font-size: 15px; margin-top: 26px }
-  .actions { gap: 20px; margin-top: 24px }
+  .actions { gap: 20px; margin-top: 24px; flex-wrap: wrap }
   .actions a { font-size: 14px; gap: 9px }
   .primary { padding: 0 17px }
   .lower { bottom: 18px }
@@ -215,10 +218,26 @@ footer a:last-child { margin-left: auto }
   h2:not(.eyebrow) { font-size: 12vw }
   .skill { min-height: 228px }
   summary { grid-template-columns: 1fr auto; padding-block: 26px; gap: 10px }
-  time { grid-column: 1 / -1 }
+  .duration { grid-column: 1 / -1 }
   .history { padding: 0 0 28px }
   .outro { gap: 52px }
   footer { margin: 64px 0 24px; gap: 18px; font-size: 13px }
+}
+@media(max-width: 480px) and (max-height: 690px) {
+  .opening { padding-block: 165px 68px }
+  .planet { width: 76vw; top: 21% }
+  h1 { font-size: 19vw }
+  .intro { margin-top: 16px }
+  .actions { margin-top: 16px }
+  .lower { bottom: 10px }
+}
+@media (min-width: 721px) and (max-height: 540px) {
+  .opening { min-height: 100svh; padding-block: 84px 76px }
+  h1 { font-size: clamp(56px,15svh,80px) }
+  .intro { margin-top: 16px; font-size: 15px; max-width: 24em }
+  .actions { margin-top: 18px }
+  .planet { width: min(55vw,95svh); left: 77% }
+  .lower { bottom: 10px }
 }
 @media(prefers-reduced-motion:reduce) {
   :root { scroll-behavior: auto }
@@ -226,6 +245,7 @@ footer a:last-child { margin-left: auto }
 }
 
 .planet, .sky { touch-action: pan-y pinch-zoom; user-select: none; cursor: grab }
+.planet:has(canvas[hidden]), .sky:has(canvas[hidden]) { cursor: default }
 .planet:active, .sky:active { cursor: grabbing }
 .planet canvas, .sky canvas { touch-action: pan-y pinch-zoom !important }
 #home::after { pointer-events: none }

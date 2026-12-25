@@ -1,12 +1,13 @@
 import { useRef } from 'react'
-import { useFrame, useLoader, useThree } from '@react-three/fiber'
-import { TextureLoader, MathUtils } from 'three'
+import { useFrame, useThree } from '@react-three/fiber'
+import { MathUtils } from 'three'
+import { useMoonTexture } from './useMoonTexture'
 import { advanceOrbit } from '../../hooks/useOrbitInput'
 
 export default function MissionScene({ reduced, input, progress, container }) {
   const moon = useRef(null)
   const spin = useRef({ angle: -1.5, speed: 0.048, x: 0, y: 0 })
-  const texture = useLoader(TextureLoader, '/moon.jpg')
+  const texture = useMoonTexture()
   const width = useThree(state => state.viewport.width)
 
   useFrame((_, delta) => {

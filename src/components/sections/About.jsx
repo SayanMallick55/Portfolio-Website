@@ -33,6 +33,7 @@ function useTorchlight(sectionRef, lightRef) {
     let x = 0
     let y = 0
     let active = false
+    let keyboard = false
 
     function draw(time) {
       frame = 0
@@ -69,6 +70,11 @@ function useTorchlight(sectionRef, lightRef) {
       section.removeAttribute('data-torch')
     }
 
+    function onKey() {
+      keyboard = true
+      readable()
+    }
+
     function follow(event) {
       if (!motion.matches || event.pointerType !== 'mouse') {
         readable()
@@ -76,7 +82,8 @@ function useTorchlight(sectionRef, lightRef) {
       }
       // Scrolling with the keyboard can move the section under a stationary cursor.
       if (!section.hasAttribute('data-torch')) {
-        if (event.type === 'pointerenter') return
+        if (keyboard && event.type === 'pointerenter') return
+        keyboard = false
         section.setAttribute('data-torch', '')
       }
       pointerX = event.clientX
@@ -91,7 +98,6 @@ function useTorchlight(sectionRef, lightRef) {
       }
     }
 
-    section.setAttribute('data-torch', '')
     section.addEventListener('pointerenter', follow, options)
     section.addEventListener('pointermove', follow, options)
     section.addEventListener('pointerleave', leave, options)
@@ -99,8 +105,8 @@ function useTorchlight(sectionRef, lightRef) {
     window.addEventListener('scroll', schedule, { ...options, passive: true })
     window.addEventListener('resize', schedule, options)
     window.addEventListener('blur', leave, options)
-    window.addEventListener('keydown', readable, options)
-    motion.addEventListener('change', leave, options)
+    window.addEventListener('keydown', onKey, options)
+    motion.addEventListener('change', readable, options)
     return () => {
       controller.abort()
       readable()

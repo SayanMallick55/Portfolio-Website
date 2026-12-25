@@ -1,10 +1,11 @@
 import { lazy, useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
+import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { useOrbitInput } from '../../hooks/useOrbitInput'
 import { skills } from '../../data/skills'
 import { SceneCanvas } from '../canvas/SceneCanvas'
 
 const SkillGalaxyScene = lazy(() => import('./skills/SkillGalaxyScene'))
+const camera = { position: [0, 0, 12], fov: 47 }
 
 export function SkillsGalaxy() {
   const [input, gestures] = useOrbitInput()
@@ -23,7 +24,7 @@ export function SkillsGalaxy() {
       <h2>Skills galaxy</h2>
       <div className="atlas">
         <div className="sky" {...gestures} aria-hidden="true">
-          <SceneCanvas camera={{ position: [0, 0, 12], fov: 47 }}>
+          <SceneCanvas camera={camera}>
             <SkillGalaxyScene {...{ active, selected, select, hover, reduced, input }} />
           </SceneCanvas>
         </div>

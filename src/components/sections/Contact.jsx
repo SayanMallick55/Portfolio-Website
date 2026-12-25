@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { FiArrowUpRight, FiSend } from 'react-icons/fi'
 
 import { socialLinks } from '../../data/socialLinks'
 
 const email = socialLinks.find(link => link.label === 'Email')
 const initialValues = { name: '', email: '', message: '' }
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const limits = { name: 100, email: 254, message: 5000 }
+const emailPattern = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/
 
 function validate(values) {
   const errors = {}
@@ -13,6 +14,9 @@ function validate(values) {
   if (!values.email.trim()) errors.email = 'Please enter your email address.'
   else if (!emailPattern.test(values.email)) errors.email = 'Enter a valid email address.'
   if (!values.message.trim()) errors.message = 'Please include a message.'
+  for (const [field, limit] of Object.entries(limits)) {
+    if (values[field].length > limit) errors[field] = `Use at most ${limit} characters.`
+  }
   return errors
 }
 
@@ -21,6 +25,8 @@ export function Contact() {
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('idle')
   const [submissionError, setSubmissionError] = useState('')
+  const pending = useRef(null)
+  useEffect(() => () => pending.current?.abort(), [])
 
   function updateField(event) {
     const { name, value } = event.target
@@ -32,24 +38,33 @@ export function Contact() {
 
   async function handleSubmit(event) {
     event.preventDefault()
+    if (pending.current) return
     const nextErrors = validate(values)
+    if (event.currentTarget.elements.namedItem('email').validity.typeMismatch) {
+      nextErrors.email = 'Enter a valid email address.'
+    }
     if (Object.keys(nextErrors).length) {
       setErrors(nextErrors)
       event.currentTarget.elements.namedItem(Object.keys(nextErrors)[0])?.focus()
       return
     }
 
-    const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY
+    const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim()
     if (!accessKey) {
       setSubmissionError('The contact form is temporarily unavailable. Please use LinkedIn to get in touch.')
       setStatus('error')
       return
     }
 
+    const controller = new AbortController()
+    pending.current = controller
+    const timeout = setTimeout(() => controller.abort(), 15000)
     setStatus('sending')
     try {
       const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
+        signal: controller.signal,
+        redirect: 'error',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           access_key: accessKey,
@@ -60,14 +75,17 @@ export function Contact() {
         }),
       })
       const result = await response.json()
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || `Web3Forms request failed (${response.status}).`)
-      }
+      if (!response.ok || result.success !== true) throw new Error('Submission failed')
       setValues(initialValues)
       setStatus('success')
-    } catch (error) {
-      setSubmissionError(error instanceof Error ? error.message : 'Unable to establish connection. Please try again.')
+    } catch {
+      setSubmissionError(controller.signal.aborted
+        ? 'The request timed out. Delivery is unconfirmed. You can also reach me by email.'
+        : 'Unable to send your message. Try again or contact me by email.')
       setStatus('error')
+    } finally {
+      clearTimeout(timeout)
+      pending.current = null
     }
   }
 
@@ -86,7 +104,7 @@ export function Contact() {
               return (
                 <label key={name}>
                   {name}
-                  <Field id={'contact-' + name} name={name} required value={values[name]} onChange={updateField}
+                  <Field id={'contact-' + name} name={name} required maxLength={limits[name]} value={values[name]} onChange={updateField}
                     {...(name === 'message' ? { rows: 4 } : { type: name === 'email' ? 'email' : 'text', autoComplete: name })}
                     disabled={status === 'sending'} aria-invalid={Boolean(errors[name])}
                     aria-describedby={errors[name] ? name + '-error' : undefined} />
@@ -103,7 +121,7 @@ export function Contact() {
         </div>
         <footer>
           {socialLinks.filter(link => link !== email).map(link => <a key={link.label} href={link.href} target="_blank" rel="noreferrer">{link.label}</a>)}
-          <a href="/resume/Sayan_Mallick_Resume.pdf" download>Résumé</a>
+          <a href="/resume/Sayan_Mallick_Resume.pdf" target="_blank" rel="noopener noreferrer">View résumé</a>
           <a href="#home">Back to top ↑</a>
         </footer>
       </div>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://portfolio-website-mauve-seven-32.vercel.app/sitemap.xml

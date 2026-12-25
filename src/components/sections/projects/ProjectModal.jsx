@@ -1,6 +1,7 @@
 
 import { useModalFocus } from '../../../hooks/useModalFocus'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
+import { useReducedMotion } from '../../../hooks/useReducedMotion'
 import {
   FiGithub,
   FiX,
@@ -27,16 +28,10 @@ export function ProjectModal({ onClose, project }) {
       animate={{ opacity: 1 }}
       transition={{ duration: reduced ? 0 : 0.22 }}
       role="dialog"
-      style={{ '--station-color': project.color }}
+      onClick={event => {
+        if (event.target === event.currentTarget) onClose()
+      }}
     >
-      <button
-        tabIndex={-1}
-        className="project-modal-dismiss"
-        type="button"
-        aria-label="Close project details"
-        onClick={onClose}
-      />
-
       <motion.article
         className="project-modal-panel"
         initial={{ opacity: 0, scale: 0.88, y: 44 }}
@@ -48,7 +43,7 @@ export function ProjectModal({ onClose, project }) {
         }}
       >
         <div className="flex items-start justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <p className="font-display text-sm font-bold uppercase tracking-[0.24em] text-space-accent">
               {project.category}
               {project.status && ` · ${project.status}`}
@@ -104,8 +99,6 @@ export function ProjectModal({ onClose, project }) {
               ))}
             </div>
           </div>
-
-
         </div>
 
         <div className="mt-8 flex flex-col flex-wrap gap-3 sm:flex-row">

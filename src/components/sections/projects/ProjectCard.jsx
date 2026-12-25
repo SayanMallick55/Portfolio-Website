@@ -1,5 +1,6 @@
-import { useRef } from 'react'
-import { motion, useReducedMotion, useScroll, useSpring, useTransform, useMotionTemplate } from 'framer-motion'
+import { useEffect, useRef } from 'react'
+import { motion, useScroll, useSpring, useTransform, useMotionTemplate } from 'framer-motion'
+import { useReducedMotion } from '../../../hooks/useReducedMotion'
 import { FiArrowUpRight } from 'react-icons/fi'
 
 const layers = Array.from({ length: 3 }, (_, depth) =>
@@ -23,6 +24,12 @@ export function ProjectCard({ onSelect, project }) {
   const reduced = useReducedMotion()
   const x = useSpring(0, spring)
   const y = useSpring(0, spring)
+  useEffect(() => {
+    if (reduced) {
+      x.jump(0)
+      y.jump(0)
+    }
+  }, [reduced, x, y])
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
   const tiltX = useTransform(() => reduced ? 0 : (0.5 - scrollYProgress.get()) * 37 - y.get() * 16)
   const tiltY = useTransform(x, [-1, 1], [-21, 21])
@@ -52,7 +59,7 @@ export function ProjectCard({ onSelect, project }) {
       <motion.button className={'art ' + project.id} style={{ clipPath: reduced ? undefined : inset }}
         onPointerDown={track} onPointerMove={track} onPointerLeave={settle} onPointerCancel={settle}
         onPointerUp={event => { if (event.pointerType !== 'mouse') settle() }}
-        aria-label={'View ' + project.name + ' details'} onClick={onSelect}>
+        aria-label={'View ' + project.name + ' details'} aria-haspopup="dialog" onClick={onSelect}>
         <motion.span className="sculpture" aria-hidden="true"
           style={reduced ? undefined : { rotate, rotateX: tiltX, rotateY: tiltY, scale }}>
           {layers.map((indices, depth) => (
@@ -68,7 +75,7 @@ export function ProjectCard({ onSelect, project }) {
           <p>{project.description}</p>
           <p className="stack">{project.techStack.join('  /  ')}</p>
         </motion.div>
-        <button className="link" onClick={onSelect} aria-label={'Explore ' + project.name}>Explore project <FiArrowUpRight /></button>
+        <button className="link" onClick={onSelect} aria-haspopup="dialog" aria-label={'Explore project ' + project.name}>Explore project <FiArrowUpRight /></button>
       </div>
     </article>
   )

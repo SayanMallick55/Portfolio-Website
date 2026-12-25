@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { useFrame, useLoader } from '@react-three/fiber'
-import { DoubleSide, MathUtils, MeshBasicMaterial, TextureLoader, Vector3 } from 'three'
+import { useFrame } from '@react-three/fiber'
+import { DoubleSide, MathUtils, MeshBasicMaterial, SphereGeometry, Vector3 } from 'three'
 import { skills } from '../../../data/skills'
+import { useMoonTexture } from '../../canvas/useMoonTexture'
 import { advanceOrbit } from '../../../hooks/useOrbitInput'
 
 const tints = ['#edce9c', '#aecad5', '#e28058', '#ede6cf']
@@ -23,13 +24,17 @@ function createSystem() {
 }
 
 export default function SkillGalaxyScene({ active, selected, select, hover, reduced, input }) {
-  const texture = useLoader(TextureLoader, '/moon.jpg')
+  const texture = useMoonTexture()
   const system = useMemo(createSystem, [])
   const sun = useRef(null)
   const orbitMaterial = useMemo(() => new MeshBasicMaterial({
     color: 0x756453, side: DoubleSide, transparent: true, depthWrite: false,
   }), [])
-  useEffect(() => () => orbitMaterial.dispose(), [orbitMaterial])
+  const sphere = useMemo(() => new SphereGeometry(1, 48, 32), [])
+  useEffect(() => () => {
+    sphere.dispose()
+    orbitMaterial.dispose()
+  }, [sphere, orbitMaterial])
 
   useFrame(({ camera }, delta) => {
     const dt = Math.min(delta, 0.065)
@@ -89,8 +94,7 @@ export default function SkillGalaxyScene({ active, selected, select, hover, redu
       <pointLight intensity={36} color="#ffe1bf" />
       <directionalLight position={[-5, 3, 4]} intensity={2.1} />
       <directionalLight position={[2, 1, -4]} intensity={1.2} color="#ffb47b" />
-      <mesh ref={sun}>
-        <sphereGeometry args={[1, 48, 32]} />
+      <mesh ref={sun} geometry={sphere}>
         <meshBasicMaterial color="#ffcf95" />
       </mesh>
       <group>
@@ -103,7 +107,7 @@ export default function SkillGalaxyScene({ active, selected, select, hover, redu
         ))}
       </group>
       {system.planets.map((planet, index) => (
-        <mesh key={planet.skill.id} ref={node => { planet.body = node }}
+        <mesh key={planet.skill.id} geometry={sphere} ref={node => { planet.body = node }}
           rotation={[index * 0.1, index, 0]} scale={planet.skill.size}
           onPointerOver={event => {
             event.stopPropagation()
@@ -112,9 +116,8 @@ export default function SkillGalaxyScene({ active, selected, select, hover, redu
           onPointerOut={() => hover(null)}
           onClick={event => {
             event.stopPropagation()
-            if (!input.current.moved && event.delta < 6) select(planet.skill)
+            if (event.object.visible && !input.current.moved && event.delta < 6) select(planet.skill)
           }}>
-          <sphereGeometry args={[1, 48, 32]} />
           <meshStandardMaterial map={texture} bumpMap={texture} bumpScale={0.012}
             color={active === planet.skill ? '#ffae6c' : tints[index % 4]}
             emissive={active === planet.skill ? '#6a2507' : '#090909'} />
